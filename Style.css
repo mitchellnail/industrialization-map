@@ -1,0 +1,92 @@
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+const stageLabel = document.getElementById('stageLabel');
+let stage = 0;
+let elements = [];
+let itemCounts = {};
+
+function drawMap() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  elements.forEach(el => {
+    const img = new Image();
+    img.src = `assets/${el.type}.png`;
+    img.onload = () => ctx.drawImage(img, el.x, el.y, 50, 50);
+  });
+}
+
+function advanceStage() {
+  if (stage < stages.length) {
+    const current = stages[stage];
+    document.getElementById('stageIntro').textContent = current.introText;
+    document.getElementById('stageGoals').textContent = current.goals;
+    document.getElementById('stageContext').textContent = current.historicalContext;
+    stage++;
+    stageLabel.textContent = `Stage: ${stage}`;
+  } else {
+    alert("You've completed all 21 stages!");
+  }
+}
+
+function saveReflection() {
+  const text = document.getElementById('reflectionBox').value;
+  localStorage.setItem(`reflection_stage_${stage}`, text);
+  alert("Reflection saved!");
+}
+
+function saveMapImage() {
+  const link = document.createElement('a');
+  link.download = 'industrialization_map.png';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+function updateItemCount(type) {
+  itemCounts[type] = (itemCounts[type] || 0) + 1;
+  renderItemTracker();
+}
+
+function renderItemTracker() {
+  const tracker = document.getElementById('itemTracker');
+  tracker.innerHTML = Object.entries(itemCounts)
+    .map(([type, count]) => `${type}: ${count}`)
+    .join(" | ");
+}
+
+// Drag-and-drop logic
+let draggedType = null;
+
+document.querySelectorAll('.draggable').forEach(icon => {
+  icon.addEventListener('dragstart', e => {
+    draggedType = e.target.dataset.type;
+  });
+});
+
+canvas.addEventListener('dragover', e => e.preventDefault());
+
+canvas.addEventListener('drop', e => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left - 25;
+  const y = e.clientY - rect.top - 25;
+  if (draggedType) {
+    elements.push({ type: draggedType, x, y });
+    updateItemCount(draggedType);
+    drawMap();
+  }
+});
+
+// Load toolbar icons dynamically
+const iconTypes = [
+  "house", "factory", "steam_factory", "water_factory", "church", "pub", "store", "cemetery", "school",
+  "jail", "bridge", "road_h", "road_v", "river", "canal", "coal_mine", "nice_house", "tenement",
+  "hospital", "railroad", "theater", "private_school", "street_lamp", "tree", "sheep"
+];
+
+const toolbar = document.getElementById('toolbar');
+iconTypes.forEach(type => {
+  const img = document.createElement('img');
+  img.src = `assets/${type}.png`;
+  img.className = 'draggable';
+  img.setAttribute('data-type', type);
+  img.setAttribute('draggable', 'true');
+  toolbar.appendChild(img);
+});

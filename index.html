@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Industrialization Mapping Simulation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Industrialization Mapping Simulation</h1>
+    <p>Explore how industrialization transformed cities from 1700 to 1850.</p>
+  </header>
+
+  <section class="controls">
+    <button onclick="advanceStage()">Next Stage</button>
+    <span id="stageLabel">Stage: 1</span>
+  </section>
+
+  <section class="stage-info">
+    <h2 id="stageIntro"></h2>
+    <p><strong>Goals:</strong> <span id="stageGoals"></span></p>
+    <p><em>Context:</em> <span id="stageContext"></span></p>
+  </section>
+
+  <div class="toolbar" id="toolbar"></div>
+
+  <div class="item-tracker" id="itemTracker"></div>
+
+  <canvas id="mapCanvas" width="1000" height="600"></canvas>
+
+  <section class="reflection">
+    <h2>Reflection</h2>
+    <textarea id="reflectionBox" placeholder="Write your thoughts about this stage..."></textarea>
+    <button onclick="saveReflection()">Save Reflection</button>
+  </section>
+
+  <button onclick="saveMapImage()">Download Final Map</button>
+
+  <script src="stages.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
